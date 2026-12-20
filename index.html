@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="NJHihOPoxhMgjlM20nKs-5L0byli69e051ekLOflWjM" />
+  <title>Free LLM Token Counter &amp; API Cost Calculator (2026: Claude 4, GPT-4.1, Gemini 2.5 &amp; DeepSeek)</title>
+  <meta name="description" content="Free 100% browser-local LLM token counter and API cost calculator for Claude Sonnet/Opus/Haiku 4, GPT-4.1/4o, Gemini 2.5 Pro/Flash, and DeepSeek V3. Compare prompt caching savings, context window usage, monthly SaaS budgets & copy Markdown cost tables." />
+  <link rel="canonical" href="https://wei1212wei.github.io/llm-token-cost-calculator/" />
+  <meta property="og:title" content="Free LLM Token Counter &amp; API Cost Calculator (2026 · 100% Local)" />
+  <meta property="og:description" content="Paste prompts or AGENTS.md files locally to count tokens, simulate prompt caching savings, and compare Claude, GPT, Gemini & DeepSeek API costs side-by-side." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wei1212wei.github.io/llm-token-cost-calculator/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "LLM Token Counter & API Cost Calculator (2026)",
+    "url": "https://wei1212wei.github.io/llm-token-cost-calculator/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1120; --surface:#111827; --card:#1e293b; --ink:#f8fafc; --muted:#94a3b8; --border:#334155; --accent:#14b8a6; --amber:#f59e0b; --sky:#38bdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1200px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:12px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1200px; margin:0 auto; padding:26px 16px 64px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(24px,3.6vw,34px); letter-spacing:-0.02em; }
+    .sub { margin:0 0 20px; color:var(--muted); max-width:820px; font-size:15px; }
+    .grid { display:grid; grid-template-columns:430px 1fr; gap:20px; align-items:start; }
+    @media (max-width:960px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 10px; font-size:15.5px; color:#5eead4; }
+    label.f { display:block; font-size:12.5px; font-weight:700; color:#cbd5e1; margin-top:10px; }
+    textarea, input[type="number"], input[type="range"] { width:100%; margin-top:4px; }
+    textarea, input[type="number"] { padding:9px 11px; background:#0f172a; color:#f8fafc; border:1px solid var(--border); border-radius:8px; font-size:13.5px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    textarea:focus, input[type="number"]:focus { outline:2px solid var(--accent); border-color:transparent; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .stats-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+    .stat { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:10px; text-align:center; }
+    .stat-v { font-size:19px; font-weight:900; color:#5eead4; }
+    .stat-l { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
+    @media (max-width:640px) { .kpi-row { grid-template-columns:1fr; } }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+    .kpi.hi { border-color:var(--accent); background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); }
+    .kpi-l { font-size:11.5px; text-transform:uppercase; color:#94a3b8; font-weight:700; }
+    .kpi-v { font-size:24px; font-weight:900; color:#fff; margin-top:3px; }
+    .kpi.hi .kpi-v { color:#5eead4; }
+    .kpi-s { font-size:12px; color:#cbd5e1; margin-top:3px; }
+    .tbl-wrap { overflow-x:auto; }
+    table.cost { width:100%; border-collapse:collapse; font-size:13px; }
+    table.cost th { text-align:left; padding:9px 8px; background:#020617; color:#94a3b8; font-size:11.5px; text-transform:uppercase; border-bottom:1px solid var(--border); }
+    table.cost th.num, table.cost td.num { text-align:right; }
+    table.cost td { padding:9px 8px; border-bottom:1px solid #1e293b; }
+    table.cost tr:hover { background:#162033; }
+    .tag { display:inline-block; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:999px; background:#1e293b; color:#7dd3fc; margin-left:6px; }
+    .save { color:#34d399; font-weight:700; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:9px; border:1px solid transparent; font-size:13px; font-weight:800; cursor:pointer; text-decoration:none; font-family:inherit; }
+    .btn-teal { background:var(--accent); color:#042f2e; }
+    .btn-amber { background:var(--amber); color:#0f172a; }
+    .btn-outline { background:#0f172a; color:#e2e8f0; border-color:var(--border); }
+    .cta { background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); border:2px solid var(--amber); border-radius:14px; padding:18px 20px; margin-top:16px; }
+    .cta h3 { margin:0 0 6px; color:#fde68a; font-size:16px; }
+    .cta p { margin:0 0 12px; color:#e2e8f0; font-size:13.5px; }
+    footer { margin-top:34px; padding-top:16px; border-top:1px solid #1e293b; color:var(--muted); font-size:12.5px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    footer a { color:#5eead4; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>LocalFirst Indie Studio · Free Zero-Backend Dev Tools</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All Free Tools</a>
+        <a href="https://wei1212wei.github.io/llm-token-cost-calculator/" class="active">🔢 Token &amp; Cost Calc</a>
+        <a href="https://wei1212wei.github.io/agents-md-generator/">🤖 AGENTS.md</a>
+        <a href="https://wei1212wei.github.io/ai-bug-prompt-builder/">🐞 Bug Prompt</a>
+        <a href="https://wei1212wei.github.io/freelance-rate-calculator/">💰 Rate Calc</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="badge">100% Browser-Local · Zero API Key · Updated 2026 Model Rates</div>
+    <h1>LLM Token Counter &amp; API Cost Calculator</h1>
+    <p class="sub">Paste any prompt, source file, or bloated <code>AGENTS.md</code> locally to estimate input tokens, simulate 90% prompt caching savings, and compare monthly &amp; annual API spend across Claude 4, GPT-4.1, Gemini 2.5, and DeepSeek V3.</p>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h2>1. Paste Prompt, Code or AGENTS.md (Optional)</h2>
+          <textarea id="promptBox" rows="8" placeholder="Paste any prompt, stack trace, or CLAUDE.md / AGENTS.md file here to auto-fill Input Tokens..."># Project Guardrails (Keep Under 35 Lines)
+- Stack: TypeScript, Node 24, zero-backend client-side HTML/ES modules.
+- Always run `node --test` after editing any pure logic module.
+- Never hardcode secrets, tokens, or external telemetry scripts.
+- Output unified diffs and root-cause explanation before rewriting unrelated files.</textarea>
+          <div class="stats-bar">
+            <div class="stat"><div class="stat-v" id="stTokens">0</div><div class="stat-l">Est. Tokens</div></div>
+            <div class="stat"><div class="stat-v" id="stWords">0</div><div class="stat-l">Words</div></div>
+            <div class="stat"><div class="stat-v" id="stChars">0</div><div class="stat-l">Chars</div></div>
+            <div class="stat"><div class="stat-v" id="stLines">0</div><div class="stat-l">Lines</div></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-teal" id="syncTokensBtn">↓ Use Pasted Token Count Below</button>
+            <button type="button" class="btn btn-outline" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>2. Workload &amp; Prompt Caching Budget</h2>
+          <div class="row2">
+            <label class="f">Avg Input Tokens / Call
+              <input type="number" id="inTokens" value="6000" min="0" step="500" />
+            </label>
+            <label class="f">Avg Output Tokens / Call
+              <input type="number" id="outTokens" value="1200" min="0" step="100" />
+            </label>
+          </div>
+          <div class="row2">
+            <label class="f">Requests / Day
+              <input type="number" id="dailyReqs" value="120" min="0" step="10" />
+            </label>
+            <label class="f">Days / Month
+              <input type="number" id="daysMo" value="30" min="1" max="31" step="1" />
+            </label>
+          </div>
+          <label class="f">Prompt Cache Hit Rate: <strong id="cacheLbl" style="color:#5eead4;">60%</strong>
+            <input type="range" id="cachePct" min="0" max="95" step="5" value="60" />
+          </label>
+          <p style="font-size:12px;color:#94a3b8;margin:8px 0 0;">Tip: Keeping <code>AGENTS.md</code> / system prompts concise (&lt;35 lines) + stable at the top of your prompt maximizes cache hits across coding agent turns.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-row">
+          <div class="kpi hi">
+            <div class="kpi-l">Lowest Monthly Cost</div>
+            <div class="kpi-v" id="kpiCheap">$0.00</div>
+            <div class="kpi-s" id="kpiCheapName">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Claude Sonnet 4 Monthly</div>
+            <div class="kpi-v" id="kpiSonnet">$0.00</div>
+            <div class="kpi-s" id="kpiSonnetSave">Cache saves $0/mo</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Flagship vs Fast Gap</div>
+            <div class="kpi-v" id="kpiGap">0x</div>
+            <div class="kpi-s">Annual spread across models</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Side-by-Side 2026 Model Cost Comparison</h2>
+          <div class="tbl-wrap">
+            <table class="cost">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">Per Call</th>
+                  <th class="num">Monthly (30d)</th>
+                  <th class="num">Annual</th>
+                  <th class="num">Cache Saved/mo</th>
+                </tr>
+              </thead>
+              <tbody id="costBody"></tbody>
+            </table>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-teal" id="copyMdBtn">📋 Copy Markdown Table for PR / Docs</button>
+            <button type="button" class="btn btn-outline" id="copyCsvBtn">📄 Copy CSV</button>
+            <span id="copyMsg" style="font-size:13px;color:#5eead4;align-self:center;"></span>
+          </div>
+        </div>
+
+        <div class="cta">
+          <h3>⚡ Cut Wasted AI Coding Tokens by 40% — $3.75 Impulse Vault (25% Off w/ LAUNCH25)</h3>
+          <p>Bloated 500-line rule files burn tokens on every single Claude Code &amp; Cursor turn. Grab our <strong>2026 AI Coding Agent Playbook &amp; 50-Prompt Vault</strong>: 10 concise (&lt;35-line) stack-specific <code>AGENTS.md</code>/<code>CLAUDE.md</code> templates, 50 engineering prompts (Markdown + PromptSlash JSON), and our zero-dep log secret redactor CLI — <strong>$3.75 one-time ($5 list)</strong>.</p>
+          <div class="btn-row" style="margin-top:0;">
+            <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener">Get the 50-Prompt Vault — $3.75 (25% Off)</a>
+            <a class="btn btn-outline" href="https://wei1212wei.github.io/agents-md-generator/">🤖 Free AGENTS.md Generator</a>
+            <a class="btn btn-outline" href="https://weiwave3.gumroad.com/l/dpxrvc" target="_blank" rel="noopener">🎁 Free $0+ Starter Pack</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>100% Client-Side &amp; Open Source (MIT) · Estimates use standard public per-1M token list rates; zero text leaves your browser.</span>
+      <span><a href="https://github.com/wei1212wei/llm-token-cost-calculator" target="_blank" rel="noopener">GitHub Source</a> · <a href="https://wei1212wei.github.io/?lang=en">All 13 Free Tools</a></span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { estimateTokens, calculateMonthlyComparison, buildMarkdownCostTable } from './calc.js';
+
+    const $ = (id) => document.getElementById(id);
+    let lastRows = [];
+
+    function fmtUsd(n, digits = 2) {
+      return `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+    }
+
+    function updatePasteStats() {
+      const st = estimateTokens($('promptBox').value);
+      $('stTokens').textContent = st.tokens.toLocaleString();
+      $('stWords').textContent = st.words.toLocaleString();
+      $('stChars').textContent = st.chars.toLocaleString();
+      $('stLines').textContent = st.lines.toLocaleString();
+      return st;
+    }
+
+    function updateTable() {
+      const cfg = {
+        inputTokens: $('inTokens').value,
+        outputTokens: $('outTokens').value,
+        dailyRequests: $('dailyReqs').value,
+        cacheHitPct: $('cachePct').value,
+        daysPerMonth: $('daysMo').value
+      };
+      $('cacheLbl').textContent = `${cfg.cacheHitPct}%`;
+      const rows = calculateMonthlyComparison(cfg);
+      lastRows = rows;
+
+      const sorted = [...rows].sort((a, b) => a.monthlyCost - b.monthlyCost);
+      const cheapest = sorted[0];
+      const priciest = sorted[sorted.length - 1];
+      const sonnet = rows.find((r) => r.modelId === 'claude-sonnet-4') || rows[0];
+
+      $('kpiCheap').textContent = fmtUsd(cheapest.monthlyCost);
+      $('kpiCheapName').textContent = `${cheapest.modelName} (${fmtUsd(cheapest.annualCost)}/yr)`;
+      $('kpiSonnet').textContent = fmtUsd(sonnet.monthlyCost);
+      $('kpiSonnetSave').textContent = `Cache saves ${fmtUsd(sonnet.monthlyCacheSavings)}/mo`;
+      const mult = cheapest.monthlyCost > 0 ? (priciest.monthlyCost / cheapest.monthlyCost).toFixed(1) : '0';
+      $('kpiGap').textContent = `${mult}x`;
+
+      const tbody = $('costBody');
+      tbody.innerHTML = '';
+      rows.forEach((r) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${r.modelName}</strong><span class="tag">${r.tag}</span><div style="font-size:11.5px;color:#94a3b8;">${r.provider} · ${(r.contextWindow / 1000).toLocaleString()}K ctx (${r.contextUsagePct}%)</div></td>
+          <td class="num">${fmtUsd(r.singleCallCost, 4)}</td>
+          <td class="num"><strong>${fmtUsd(r.monthlyCost)}</strong></td>
+          <td class="num">${fmtUsd(r.annualCost)}</td>
+          <td class="num save">-${fmtUsd(r.monthlyCacheSavings)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function copyText(txt, label) {
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      $('copyMsg').textContent = label;
+      setTimeout(() => { $('copyMsg').textContent = ''; }, 2400);
+    }
+
+    $('promptBox').addEventListener('input', updatePasteStats);
+    $('syncTokensBtn').addEventListener('click', () => {
+      const st = updatePasteStats();
+      $('inTokens').value = Math.max(st.tokens, 100);
+      updateTable();
+    });
+    $('clearBtn').addEventListener('click', () => {
+      $('promptBox').value = '';
+      updatePasteStats();
+    });
+    ['inTokens', 'outTokens', 'dailyReqs', 'daysMo', 'cachePct'].forEach((id) => {
+      $(id).addEventListener('input', updateTable);
+    });
+    $('copyMdBtn').addEventListener('click', () => {
+      const md = buildMarkdownCostTable(lastRows, {
+        inputTokens: $('inTokens').value,
+        outputTokens: $('outTokens').value,
+        dailyRequests: $('dailyReqs').value,
+        cacheHitPct: $('cachePct').value
+      });
+      copyText(md, 'Markdown table copied!');
+    });
+    $('copyCsvBtn').addEventListener('click', () => {
+      const csv = [
+        'Model,Provider,PerCallUSD,MonthlyUSD,AnnualUSD,MonthlyCacheSavingsUSD',
+        ...lastRows.map((r) => `"${r.modelName}",${r.provider},${r.singleCallCost},${r.monthlyCost},${r.annualCost},${r.monthlyCacheSavings}`)
+      ].join('\n');
+      copyText(csv, 'CSV copied!');
+    });
+
+    updatePasteStats();
+    updateTable();
+  </script>
+</body>
+</html>
